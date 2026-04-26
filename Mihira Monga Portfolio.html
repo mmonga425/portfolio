@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #F5F0E8;
+    --ink: #1A1612;
+    --warm-mid: #8C7B6B;
+    --accent: #C4522A;
+    --accent-light: #F0D5C8;
+    --soft-border: rgba(26,22,18,0.12);
+    --card-bg: #FDFAF5;
+  }
+  body { font-family: 'Syne', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
+
+  .hero { padding: 72px 48px 56px; border-bottom: 1px solid var(--soft-border); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; }
+  .hero-eyebrow { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.15em; color: var(--accent); text-transform: uppercase; margin-bottom: 16px; }
+  .hero-name { font-family: 'Cormorant Garamond', serif; font-size: 72px; font-weight: 300; line-height: 1; letter-spacing: -0.02em; color: var(--ink); }
+  .hero-name em { font-style: italic; color: var(--accent); }
+  .hero-desc { margin-top: 20px; font-size: 13px; font-weight: 400; color: var(--warm-mid); line-height: 1.8; max-width: 480px; }
+  .hero-tags { display: flex; gap: 8px; margin-top: 24px; flex-wrap: wrap; }
+  .tag { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.08em; border: 0.5px solid var(--soft-border); padding: 5px 12px; border-radius: 2px; color: var(--warm-mid); background: transparent; }
+  .hero-meta { text-align: right; }
+  .hero-meta p { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--warm-mid); line-height: 2; letter-spacing: 0.06em; }
+
+  nav { display: flex; border-bottom: 1px solid var(--soft-border); overflow-x: auto; scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  .nav-btn { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; padding: 16px 24px; border: none; border-right: 0.5px solid var(--soft-border); background: transparent; color: var(--warm-mid); cursor: pointer; white-space: nowrap; transition: all 0.2s; position: relative; }
+  .nav-btn:hover { color: var(--ink); background: rgba(26,22,18,0.03); }
+  .nav-btn.active { color: var(--accent); background: var(--accent-light); }
+  .nav-btn.active::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--accent); }
+
+  .section { display: none; padding: 48px; animation: fadeIn 0.3s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .section-header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 0.5px solid var(--soft-border); }
+  .section-title { font-family: 'Cormorant Garamond', serif; font-size: 38px; font-weight: 300; font-style: italic; color: var(--ink); }
+  .section-count { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--warm-mid); }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1px; background: var(--soft-border); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+
+  .piece-card { background: var(--card-bg); padding: 28px 24px; transition: background 0.2s; cursor: pointer; text-decoration: none; display: block; color: inherit; }
+  .piece-card:hover { background: #FFF8F0; }
+  .piece-type { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .piece-type::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  .piece-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.3; margin-bottom: 8px; }
+  .piece-desc { font-size: 12px; color: var(--warm-mid); line-height: 1.7; }
+  .piece-link { margin-top: 14px; font-family: 'DM Mono', monospace; font-size: 10px; color: var(--accent); text-decoration: none; letter-spacing: 0.06em; display: inline-flex; align-items: center; gap: 4px; transition: gap 0.2s; }
+  .piece-link:hover { gap: 8px; }
+
+  .video-card { background: var(--card-bg); border-radius: 4px; overflow: hidden; border: 0.5px solid var(--soft-border); text-decoration: none; color: inherit; display: block; }
+  .video-thumb { height: 140px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  .play-btn { width: 44px; height: 44px; border: 1.5px solid rgba(255,255,255,0.6); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .play-btn::after { content: ''; width: 0; height: 0; border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-left: 14px solid rgba(255,255,255,0.8); margin-left: 3px; }
+  .video-label { position: absolute; top: 12px; left: 12px; font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.1em; color: rgba(255,255,255,0.6); text-transform: uppercase; }
+  .video-body { padding: 16px 18px; }
+  .video-body .piece-type { margin-bottom: 6px; }
+  .video-body .piece-title { font-size: 13px; margin-bottom: 4px; }
+  .video-body .piece-desc { font-size: 11px; }
+
+  .big-card { background: var(--card-bg); border: 0.5px solid var(--soft-border); padding: 36px; border-radius: 4px; margin-bottom: 16px; }
+  .big-card-header { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 24px; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 0.5px solid var(--soft-border); }
+  .org-badge { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.1em; padding: 5px 12px; background: var(--accent-light); color: var(--accent); border-radius: 2px; white-space: nowrap; }
+  .skills-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .skill-pill { font-family: 'DM Mono', monospace; font-size: 10px; padding: 4px 10px; border: 0.5px solid var(--soft-border); border-radius: 2px; color: var(--warm-mid); }
+  .divider-line { width: 40px; height: 1px; background: var(--accent); margin: 16px 0; }
+
+  .stats-row { display: flex; justify-content: center; gap: 48px; flex-wrap: wrap; margin-bottom: 56px; padding: 40px 0; }
+  .stat-box { text-align: center; }
+  .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 52px; font-weight: 300; color: var(--ink); line-height: 1; }
+  .stat-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--warm-mid); letter-spacing: 0.08em; margin-top: 8px; }
+  .stat-divider { width: 1px; background: var(--soft-border); align-self: stretch; }
+
+  .timeline-item { display: grid; grid-template-columns: 120px 1fr; gap: 1px; margin-bottom: 1px; background: var(--soft-border); }
+  .timeline-year { background: var(--card-bg); padding: 24px 20px; font-family: 'DM Mono', monospace; font-size: 10px; color: var(--warm-mid); letter-spacing: 0.08em; display: flex; align-items: flex-start; }
+  .timeline-content { background: var(--card-bg); padding: 20px 24px; }
+  .timeline-org { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+  .timeline-role { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: 0.06em; margin-bottom: 8px; }
+  .timeline-detail { font-size: 12px; color: var(--warm-mid); line-height: 1.7; }
+
+  .org-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em; color: var(--warm-mid); text-transform: uppercase; margin-bottom: 20px; margin-top: 36px; padding-bottom: 10px; border-bottom: 0.5px solid var(--soft-border); }
+  .org-label:first-of-type { margin-top: 0; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div>
+    <p class="hero-eyebrow">Content Marketing &amp; Digital Media</p>
+    <h1 class="hero-name">Mihira<br><em>Monga</em></h1>
+    <p class="hero-desc">Storyteller, strategist, and content creator with experience spanning brand management, social media, video production, and marketing strategy across startups, nonprofits, and competitive business environments.</p>
+    <div class="hero-tags">
+      <span class="tag">Video Production</span>
+      <span class="tag">Brand Strategy</span>
+      <span class="tag">Social Media</span>
+      <span class="tag">Content Marketing</span>
+      <span class="tag">Case Competitions</span>
+    </div>
+  </div>
+  <div class="hero-meta">
+    <p>Indiana University</p>
+    <p>Bloomington, IN</p>
+    <p style="margin-top:8px; color:var(--accent);">Open to Internships</p>
+  </div>
+</div>
+
+<nav>
+  <button class="nav-btn active" onclick="showSection('overview', this)">Overview</button>
+  <button class="nav-btn" onclick="showSection('video', this)">Video Work</button>
+  <button class="nav-btn" onclick="showSection('written', this)">Written &amp; Decks</button>
+  <button class="nav-btn" onclick="showSection('brand', this)">Brand &amp; Social</button>
+  <button class="nav-btn" onclick="showSection('experience', this)">Experience</button>
+</nav>
+
+<!-- OVERVIEW -->
+<div id="overview" class="section active">
+
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-num">20+</div>
+      <div class="stat-label">Video Productions</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-box">
+      <div class="stat-num">5+</div>
+      <div class="stat-label">Case Competitions</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-box">
+      <div class="stat-num">4</div>
+      <div class="stat-label">Brands Served</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-box">
+      <div class="stat-num">2</div>
+      <div class="stat-label">Startups</div>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <h2 class="section-title">Experience</h2>
+    <span class="section-count">— roles &amp; organizations</span>
+  </div>
+
+  <div class="timeline-item">
+    <div class="timeline-year">2023 – Present</div>
+    <div class="timeline-content">
+      <div class="timeline-org">Revare</div>
+      <div class="timeline-role">Digital Media &amp; Growth Intern</div>
+      <div class="timeline-detail">Created video content, reels, and brand assets for a South Asian e-commerce marketplace. Managed multi-platform social presence across Instagram and TikTok, growing brand awareness and engagement.</div>
+      <div class="skills-list"><span class="skill-pill">Video Production</span><span class="skill-pill">Social Media</span><span class="skill-pill">Brand Growth</span><span class="skill-pill">E-Commerce</span></div>
+    </div>
+  </div>
+  <div class="timeline-item">
+    <div class="timeline-year">2023 – Present</div>
+    <div class="timeline-content">
+      <div class="timeline-org">Women in Business — IU</div>
+      <div class="timeline-role">Brand Management Committee · Director of Mentorship</div>
+      <div class="timeline-detail">Led brand management initiatives including website redesign, Instagram feed strategy, and video production. Served as Director of Mentorship, building community programs for women in business at Indiana University.</div>
+      <div class="skills-list"><span class="skill-pill">Brand Management</span><span class="skill-pill">Web Design</span><span class="skill-pill">Leadership</span><span class="skill-pill">Community Building</span></div>
+    </div>
+  </div>
+  <div class="timeline-item">
+    <div class="timeline-year">2022 – 2023</div>
+    <div class="timeline-content">
+      <div class="timeline-org">Notpla</div>
+      <div class="timeline-role">Marketing Plan Developer</div>
+      <div class="timeline-detail">Developed a full marketing plan for sustainable packaging company Notpla, including a written strategy report and trend-driven TikTok content. Delivered professional-grade work for a real-world brand.</div>
+      <div class="skills-list"><span class="skill-pill">Marketing Strategy</span><span class="skill-pill">Report Writing</span><span class="skill-pill">TikTok Content</span><span class="skill-pill">Sustainability</span></div>
+    </div>
+  </div>
+  <div class="timeline-item">
+    <div class="timeline-year">2022 – 2023</div>
+    <div class="timeline-content">
+      <div class="timeline-org">Warriors for Empowerment</div>
+      <div class="timeline-role">Content &amp; Social Media</div>
+      <div class="timeline-detail">Created newsletter and social media content for a nonprofit dedicated to raising funds for children's education in India. Communicated mission-driven stories to engage donors and supporters.</div>
+      <div class="skills-list"><span class="skill-pill">Nonprofit Marketing</span><span class="skill-pill">Newsletter Writing</span><span class="skill-pill">Social Media</span><span class="skill-pill">Storytelling</span></div>
+    </div>
+  </div>
+  <div class="timeline-item">
+    <div class="timeline-year">2021 – 2022</div>
+    <div class="timeline-content">
+      <div class="timeline-org">High School Leadership</div>
+      <div class="timeline-role">Content Creator &amp; Event Producer</div>
+      <div class="timeline-detail">Produced five video productions for major school events including homecoming, prom, and senior ball. Led creative direction and execution of large-scale school-wide projects.</div>
+      <div class="skills-list"><span class="skill-pill">Event Production</span><span class="skill-pill">Video Editing</span><span class="skill-pill">Creative Direction</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- VIDEO WORK -->
+<div id="video" class="section">
+  <div class="section-header">
+    <h2 class="section-title">Video Work</h2>
+    <span class="section-count">— productions across brands &amp; orgs</span>
+  </div>
+
+  <p class="org-label">Revare — Digital Media &amp; Growth Intern</p>
+  <div class="grid-2" style="margin-bottom:40px;">
+    <a class="video-card" href="https://drive.google.com/file/d/12-sSyHqCJkT13fcT49wRYgebmzWKVADo/view" target="_blank">
+      <div class="video-thumb" style="background:linear-gradient(135deg,#1A1612,#3D2B1F);"><div class="video-label">Montage</div><div class="play-btn"></div></div>
+      <div class="video-body"><div class="piece-type">Brand Video</div><div class="piece-title">Revare Marketing Montage</div><div class="piece-desc">Full brand marketing video for South Asian e-commerce marketplace</div></div>
+    </a>
+    <a class="video-card" href="https://drive.google.com/file/d/1TeDWTqEZ0Nlh3o97cmickt-19D4MRzaB/view" target="_blank">
+      <div class="video-thumb" style="background:linear-gradient(135deg,#1A1612,#3D2B1F);"><div class="video-label">Explainer</div><div class="play-btn"></div></div>
+      <div class="video-body"><div class="piece-type">Brand Explainer</div><div class="piece-title">Explaining Revare</div><div class="piece-desc">Clear, engaging product explainer video for new audiences</div></div>
+    </a>
+    <a class="video-card" href="https://drive.google.com/file/d/16ozZ47-cp1GtlKrIO-7MF6RZQ8y2NXLC/view" target="_blank">
+      <div class="video-thumb" style="background:linear-gradient(135deg,#1A1612,#3D2B1F);"><div class="video-label">Reel</div><div class="play-btn"></div></div>
+      <div class="video-body"><div class="piece-type">Launch Reel</div><div class="piece-title">Introducing Revare</div><div class="piece-desc">Brand introduction reel for Instagram and TikTok launch</div></div>
+    </a>
+    <a class="video-card" href="https://drive.google.com/file/d/1ZVJKXx0r7pNQClrd56d2YoRvNmWzxV0Y/view" target="_blank">
+      <div class="video-thumb" style="background:linear-gradient(135deg,#1A1612,#3D2B1F);"><div class="video-label">Collab</div><div class="play-btn"></div></div>
+      <div class="video-body"><div class="piece-type">Partnership Reel</div><div class="piece-title">IU × Revare Reel</div><div class="piece-desc">Collaborative reel highlighting Revare's Indiana University partnership</div></div>
+    </a>
+    <a class="video-card" href="https://drive.google.com/file/d/1ZUr3tE30y298Ll2Ox9JrjAP_RjDTlPfb/view" target="_blank">
+      <div class="video-thumb" style="background:linear-gradient(135deg,#1A1612,#3D2B1F);"><div class="video-label">Social</div><div class="play-btn"></div></div>
+      <div class="video-body"><div class="piece-type">Social Media Reel</div><div class="piece-title">Revare Instagram/TikTok Reel</div><div class="piece-desc">Organic social content optimized for dual-platform distribution</div></div>
+    </a>
+    <a class="video-card" href="https://drive.google.com/file/d/1J0uqpNp9QrFMBUnkplW5LehrqUvKnyY-/view" target="_blank">
+      <div class="video-thumb" style="background:linear-gradient(135deg,#1A1612,#3D2B1F);"><div class="video-label">Sample</div><div class="play-btn"></div></div>
+      <div class="video-body"><div class="piece-type">Content Post</div><div class="piece-title">Revare Sample Post</div><div class="piece-desc">Sample branded content post for feed strategy</div></div>
+    </a>
+    <a class="video-card" href="https://drive.google.com/file/d/1vbZLPZhtsG74lNdYqFtxRA8rjZ7wUu8S/view" target="_blank">
+      <div class="video-thumb" style="background:linear-gradient(135deg,#1A1612,#3D2B1F);"><div class="video-label">Reel</div><div class="play-btn"></div></div>
+      <div class="video-body"><div class="piece-type">Transition Reel</div><div class="piece-title">Revare Transition Reel</div><div class="piece-desc">Trend-forward transition reel for social engagement growth</div></div>
+    </a>
+    <a class="video-card" href="https://drive.google.com/file/d/1g66r13i3BptEpfHbQ1Mcxl8uxNekvKTL/view" target="_blank">
+      <div class="video-thumb" style="background:linear-gradient(135deg,#1A1612,#3D2B1F);"><div class="video-label">WIB Reel</div><div class="play-btn"></div></div>
+      <div class="video-body"><div class="piece-type">Org Reel</div><div class="piece-title">Brown Women Reel</div><div class="piece-desc">Celebration reel for Women in Business diversity and inclusion initiative</div></div>
+    </a>
+  </div>
+
+  <p class="org-label">High School Leadership — Event Productions</p>
+  <div class="grid-2" style="margin-bottom:40px;">
+    <a class="video-card" href="https://drive.google.com/file/d/1BdTb0qyEUpz847wwzSUpQpU4iovtt-1w/view" target="_blank">
+      <div class="video-thumb" style="background:linear-gradient(135deg,#1F2D1A,#3D5E30);"><div class="video-label">Marketing</div><div class="play-btn"></div></div>
+      <div class="video-body"><div class="piece-type">Event Video</div><div class="piece-title">Grams Marketing Video</div><div class="piece-desc">Student-led marketing video produced for high school leadership</div></div>
+    </a>
+    <a class="video-card" href="https://drive.google.com/file/d/1MYcC1izr9fzxjJvH15vlavj1rIUAIIX7/view" target="_blank">
+      <div class="video-thumb" style="background:linear-gradient(135deg,#1F1A2D,#3D3060);"><div class="video-label">Theme Reveal</div><div class="play-btn"></div></div>
+      <div class="video-body"><div class="piece-type">Event Video</div><div class="piece-title">Homecoming Theme Reveal</div><div class="piece-desc">Cinematic reveal video for school homecoming theme announcement</div></div>
+    </a>
+    <a class="video-card" href="https://drive.google.com/file/d/1TE0vLyWFuoOeZnQ1CB9mpr8w_rOjGU5U/view" target="_blank">
+      <div class="video-thumb" style="background:linear-gradient(135deg,#2D1A1A,#5E3030);"><div class="video-label">School-Wide</div><div class="play-btn"></div></div>
+      <div class="video-body"><div class="piece-type">Event Video</div><div class="piece-title">Lip Dub</div><div class="piece-desc">School-wide lip dub — large-scale creative coordination and production</div></div>
+    </a>
+    <a class="video-card" href="https://drive.google.com/file/d/1W4R5Zl1k6EQNw0IpeOLq3XeXws3jj3Gb/view" target="_blank">
+      <div class="video-thumb" style="background:linear-gradient(135deg,#1A2A2D,#205060);"><div class="video-label">Theme Reveal</div><div class="play-btn"></div></div>
+      <div class="video-body"><div class="piece-type">Event Video</div><div class="piece-title">Prom Theme Reveal</div><div class="piece-desc">Stylized video revealing prom theme to the student body</div></div>
+    </a>
+    <a class="video-card" href="https://drive.google.com/file/d/1eHHPlzcg9M3wu3Wr1CSUE9pW6EJ3o6qY/view" target="_blank">
+      <div class="video-thumb" style="background:linear-gradient(135deg,#1A1A2D,#303060);"><div class="video-label">Tour</div><div class="play-btn"></div></div>
+      <div class="video-body"><div class="piece-type">Event Video</div><div class="piece-title">Senior Ball Venue Tour</div><div class="piece-desc">Venue walkthrough video produced to build excitement for senior ball</div></div>
+    </a>
+  </div>
+
+  <p class="org-label">Personal Content</p>
+  <div class="grid-2">
+    <a class="video-card" href="https://drive.google.com/file/d/1U7tl5enLGaqXLwl_xHZS8ZHZcWfmCgOt/view" target="_blank">
+      <div class="video-thumb" style="background:linear-gradient(135deg,#2D1F1A,#604030);"><div class="video-label">TikTok</div><div class="play-btn"></div></div>
+      <div class="video-body"><div class="piece-type">Personal Content</div><div class="piece-title">Day in My Life TikTok</div><div class="piece-desc">Personal lifestyle TikTok showcasing authentic content creation skills</div></div>
+    </a>
+  </div>
+</div>
+
+<!-- WRITTEN & DECKS -->
+<div id="written" class="section">
+  <div class="section-header">
+    <h2 class="section-title">Written Work &amp; Decks</h2>
+    <span class="section-count">— reports, analyses &amp; case competitions</span>
+  </div>
+
+  <div class="big-card">
+    <div class="big-card-header">
+      <div><div class="piece-type">Marketing Plan Developer</div><div class="piece-title" style="font-size:20px;font-weight:600;margin-top:4px;">Notpla Written Marketing Report</div></div>
+      <span class="org-badge">Notpla</span>
+    </div>
+    <p class="piece-desc" style="font-size:13px;line-height:1.8;">A comprehensive marketing strategy document developed for Notpla, a sustainable packaging company. Covers market analysis, target audience identification, channel strategy, and campaign recommendations.</p>
+    <div class="divider-line"></div>
+    <div class="skills-list"><span class="skill-pill">Market Analysis</span><span class="skill-pill">Brand Strategy</span><span class="skill-pill">Campaign Planning</span><span class="skill-pill">Sustainability Marketing</span></div>
+    <a class="piece-link" href="https://drive.google.com/file/d/13nnjMJgQQFvDJcNCzt5nSh5g2JLgkQTI/view" target="_blank" style="margin-top:20px;display:inline-flex;">View Full Report ↗</a>
+  </div>
+
+  <div class="big-card">
+    <div class="big-card-header">
+      <div><div class="piece-type">Case Competition · Industry Professionals</div><div class="piece-title" style="font-size:20px;font-weight:600;margin-top:4px;">Pandora Case Competition</div></div>
+      <span class="org-badge">Pandora</span>
+    </div>
+    <p class="piece-desc" style="font-size:13px;line-height:1.8;">Strategic analysis and recommendations for Pandora presented to industry professionals. Developed actionable insights for brand positioning, market expansion, and consumer engagement.</p>
+    <div class="divider-line"></div>
+    <div class="skills-list"><span class="skill-pill">Strategic Analysis</span><span class="skill-pill">Brand Positioning</span><span class="skill-pill">Presentation Skills</span></div>
+    <a class="piece-link" href="https://drive.google.com/file/d/143bJCvJ6k2b4irXszyJVFJmyfJvnlBih/view" target="_blank" style="margin-top:20px;display:inline-flex;">View Deck ↗</a>
+  </div>
+
+  <div class="big-card">
+    <div class="big-card-header">
+      <div><div class="piece-type">Case Competition · Industry Professionals</div><div class="piece-title" style="font-size:20px;font-weight:600;margin-top:4px;">Voltedge Case Competition</div></div>
+      <span class="org-badge">Voltedge</span>
+    </div>
+    <p class="piece-desc" style="font-size:13px;line-height:1.8;">Competitive business case analysis and strategic recommendations delivered to a panel of industry professionals. Demonstrated strong analytical and communication skills under time constraints.</p>
+    <a class="piece-link" href="https://drive.google.com/file/d/1vLyBpip5zAbRm3Aru2mg3cQxy8l9Xxjv/view" target="_blank" style="margin-top:20px;display:inline-flex;">View Deck ↗</a>
+  </div>
+
+  <div class="big-card">
+    <div class="big-card-header">
+      <div><div class="piece-type">Case Competition · Industry Professionals</div><div class="piece-title" style="font-size:20px;font-weight:600;margin-top:4px;">Gables Bagels Case Competition</div></div>
+      <span class="org-badge">Gables Bagels</span>
+    </div>
+    <p class="piece-desc" style="font-size:13px;line-height:1.8;">Business strategy case for a local food brand, covering marketing, operations, and growth opportunities. Presented findings to decision-makers for real-world consideration.</p>
+    <a class="piece-link" href="https://drive.google.com/file/d/1v-XPBx6iB8XOATC8NyU3Nfe-Msklc4xG/view" target="_blank" style="margin-top:20px;display:inline-flex;">View Deck ↗</a>
+  </div>
+
+  <div class="grid-2">
+    <a class="piece-card" href="https://drive.google.com/file/d/14ZMY_IJUwnbVJSZmkF81vfqHV-0aozMb/view" target="_blank" style="border:0.5px solid var(--soft-border);border-radius:4px;text-decoration:none;color:inherit;">
+      <div class="piece-type">Analysis · Business</div>
+      <div class="piece-title">Abercrombie &amp; Fitch Weaknesses</div>
+      <div class="piece-desc">Strategic analysis identifying key brand and market weaknesses, formatted as a professional presentation.</div>
+      <div class="piece-link">View Deck ↗</div>
+    </a>
+    <a class="piece-card" href="https://drive.google.com/file/d/1gm2_5VdptTMihv5UXvQ-OA7jNjsD6scN/view" target="_blank" style="border:0.5px solid var(--soft-border);border-radius:4px;text-decoration:none;color:inherit;">
+      <div class="piece-type">Report · DEI</div>
+      <div class="piece-title">Empathy &amp; Diversity</div>
+      <div class="piece-desc">Written report exploring empathy and diversity in organizational contexts, demonstrating range as a writer.</div>
+      <div class="piece-link">View Report ↗</div>
+    </a>
+  </div>
+</div>
+
+<!-- BRAND & SOCIAL -->
+<div id="brand" class="section">
+  <div class="section-header">
+    <h2 class="section-title">Brand &amp; Social</h2>
+    <span class="section-count">— social media, brand identity &amp; digital assets</span>
+  </div>
+
+  <p class="org-label">Revare — E-Commerce Startup</p>
+  <div class="grid-3" style="margin-bottom:40px;">
+    <a class="piece-card" href="https://drive.google.com/file/d/1NaP0EY9aHPkFejbnq3ti3HUlv7WzQYLO/view" target="_blank">
+      <div class="piece-type">Social · Instagram</div>
+      <div class="piece-title">Revare Instagram Profile</div>
+      <div class="piece-desc">Curated brand feed showcasing visual identity, aesthetic consistency, and grid strategy for South Asian marketplace.</div>
+      <div class="piece-link">View ↗</div>
+    </a>
+  </div>
+
+  <p class="org-label">Women in Business at IU — Brand Management Committee &amp; Director of Mentorship</p>
+  <div class="grid-3" style="margin-bottom:40px;">
+    <a class="piece-card" href="https://drive.google.com/file/d/1HZG2q7tsF7p2culsbNalRdnuWrFnqn4m/view" target="_blank">
+      <div class="piece-type">Social · Instagram</div>
+      <div class="piece-title">WIB Instagram Feed</div>
+      <div class="piece-desc">Brand-consistent Instagram feed designed for Women in Business at Indiana University.</div>
+      <div class="piece-link">View ↗</div>
+    </a>
+    <a class="piece-card" href="https://drive.google.com/file/d/15ebhOCE_AWYmahYrwea5TA-InKU_wV_r/view" target="_blank">
+      <div class="piece-type">Web · Home Page</div>
+      <div class="piece-title">WIB Website Home Page</div>
+      <div class="piece-desc">Home page design and copy for Women in Business official website — part of brand refresh initiative.</div>
+      <div class="piece-link">View ↗</div>
+    </a>
+    <a class="piece-card" href="https://drive.google.com/file/d/1jax8Ry5Q348-BRH4OBMQZBJ0HN2dc7-4/view" target="_blank">
+      <div class="piece-type">Web · Page 2</div>
+      <div class="piece-title">WIB Website — Part 2</div>
+      <div class="piece-desc">Continuation of WIB website redesign showcasing full brand voice and layout decisions.</div>
+      <div class="piece-link">View ↗</div>
+    </a>
+  </div>
+
+  <p class="org-label">Warriors for Empowerment — Nonprofit, India Education Fundraising</p>
+  <div class="grid-3">
+    <a class="piece-card" href="https://drive.google.com/file/d/1JNVijpuahtQY3lB4wwtp9u95lZjw9cc9/view" target="_blank">
+      <div class="piece-type">Newsletter · Nonprofit</div>
+      <div class="piece-title">WFE Newspaper Social Media Post</div>
+      <div class="piece-desc">Social media newsletter post for Warriors for Empowerment, communicating mission and impact to supporters.</div>
+      <div class="piece-link">View ↗</div>
+    </a>
+  </div>
+</div>
+
+<!-- EXPERIENCE -->
+<div id="experience" class="section">
+  <div class="section-header">
+    <h2 class="section-title">Experience</h2>
+    <span class="section-count">— roles &amp; organizations</span>
+  </div>
+
+  <div class="timeline-item">
+    <div class="timeline-year">2023 – Present</div>
+    <div class="timeline-content">
+      <div class="timeline-org">Revare</div>
+      <div class="timeline-role">Digital Media &amp; Growth Intern</div>
+      <div class="timeline-detail">Created video content, reels, and brand assets for a South Asian e-commerce marketplace. Managed multi-platform social presence across Instagram and TikTok, growing brand awareness and engagement.</div>
+      <div class="skills-list"><span class="skill-pill">Video Production</span><span class="skill-pill">Social Media</span><span class="skill-pill">Brand Growth</span><span class="skill-pill">E-Commerce</span></div>
+    </div>
+  </div>
+  <div class="timeline-item">
+    <div class="timeline-year">2023 – Present</div>
+    <div class="timeline-content">
+      <div class="timeline-org">Women in Business — IU</div>
+      <div class="timeline-role">Brand Management Committee · Director of Mentorship</div>
+      <div class="timeline-detail">Led brand management initiatives including website redesign, Instagram feed strategy, and video production. Served as Director of Mentorship, building community programs for women in business at Indiana University.</div>
+      <div class="skills-list"><span class="skill-pill">Brand Management</span><span class="skill-pill">Web Design</span><span class="skill-pill">Leadership</span><span class="skill-pill">Community Building</span></div>
+    </div>
+  </div>
+  <div class="timeline-item">
+    <div class="timeline-year">2022 – 2023</div>
+    <div class="timeline-content">
+      <div class="timeline-org">Notpla</div>
+      <div class="timeline-role">Marketing Plan Developer</div>
+      <div class="timeline-detail">Developed a full marketing plan for sustainable packaging company Notpla, including a written strategy report and trend-driven TikTok content. Delivered professional-grade work for a real-world brand.</div>
+      <div class="skills-list"><span class="skill-pill">Marketing Strategy</span><span class="skill-pill">Report Writing</span><span class="skill-pill">TikTok Content</span><span class="skill-pill">Sustainability</span></div>
+    </div>
+  </div>
+  <div class="timeline-item">
+    <div class="timeline-year">2022 – 2023</div>
+    <div class="timeline-content">
+      <div class="timeline-org">Warriors for Empowerment</div>
+      <div class="timeline-role">Content &amp; Social Media</div>
+      <div class="timeline-detail">Created newsletter and social media content for a nonprofit dedicated to raising funds for children's education in India. Communicated mission-driven stories to engage donors and supporters.</div>
+      <div class="skills-list"><span class="skill-pill">Nonprofit Marketing</span><span class="skill-pill">Newsletter Writing</span><span class="skill-pill">Social Media</span><span class="skill-pill">Storytelling</span></div>
+    </div>
+  </div>
+  <div class="timeline-item">
+    <div class="timeline-year">2021 – 2022</div>
+    <div class="timeline-content">
+      <div class="timeline-org">High School Leadership</div>
+      <div class="timeline-role">Content Creator &amp; Event Producer</div>
+      <div class="timeline-detail">Produced five video productions for major school events including homecoming, prom, and senior ball. Led creative direction and execution of large-scale school-wide projects.</div>
+      <div class="skills-list"><span class="skill-pill">Event Production</span><span class="skill-pill">Video Editing</span><span class="skill-pill">Creative Direction</span></div>
+    </div>
+  </div>
+
+  <div style="margin-top:32px;padding-top:32px;border-top:0.5px solid var(--soft-border);">
+    <p style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;color:var(--warm-mid);text-transform:uppercase;margin-bottom:16px;">Recognition</p>
+    <a class="piece-card" href="https://drive.google.com/file/d/1BZlh2h4C1LoDBCS0qLhOt9mfKQH0rigT/view" target="_blank" style="border:0.5px solid var(--soft-border);border-radius:4px;display:block;text-decoration:none;color:inherit;max-width:360px;">
+      <div class="piece-type">Press · DECA</div>
+      <div class="piece-title">DECA Awards — Newspaper Feature</div>
+      <div class="piece-desc">Featured in local newspaper for DECA award achievements in marketing and business competitions.</div>
+      <div class="piece-link">View ↗</div>
+    </a>
+  </div>
+</div>
+
+<div style="padding:32px 48px;border-top:1px solid var(--soft-border);display:flex;justify-content:space-between;align-items:center;margin-top:16px;">
+  <div>
+    <p style="font-family:'Cormorant Garamond',serif;font-size:18px;font-style:italic;color:var(--ink);">Mihira Monga</p>
+    <p style="font-family:'DM Mono',monospace;font-size:10px;color:var(--warm-mid);letter-spacing:0.08em;margin-top:4px;">Content Marketing · Indiana University</p>
+  </div>
+  <p style="font-family:'DM Mono',monospace;font-size:10px;color:var(--warm-mid);letter-spacing:0.06em;">Portfolio 2024</p>
+</div>
+
+<script>
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
